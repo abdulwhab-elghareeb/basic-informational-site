@@ -1,19 +1,29 @@
-import http from "node:http";
-import fs from "fs";
+const path = require("path");
+const express = require("express");
+const app = express();
 
-const routes = new Set(["/about", "/", "/contact-me"]);
-function routeTo(path, response) {
-  let pathToHTML;
-  routes.has(path)
-    ? (pathToHTML = `${path == "/" ? "index" : path.slice(1)}.html`)
-    : (pathToHTML = "404.html");
-
-  fs.readFile(pathToHTML, (err, html) => {
-    if (err) throw new Error(err);
-    response.writeHead(200, { "content-type": "text/html" });
-    response.end(html);
-  });
+function routeTo(filePath, res) {
+  const pathToFile = path.join(__dirname, filePath);
+  res.sendFile(pathToFile);
 }
 
-const server = http.createServer((req, res) => routeTo(req.url, res));
-server.listen(8080);
+app.get("/", (req, res) => {
+  routeTo("/index.html", res);
+});
+
+app.get("/contact-me", (req, res) => {
+  routeTo("/contact-me.html", res);
+});
+
+app.get("/about", (req, res) => {
+  routeTo("/about.html", res);
+});
+
+app.use((req, res) => {
+  routeTo("/404.html", res);
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, (err) => {
+  if (err) throw err;
+});
